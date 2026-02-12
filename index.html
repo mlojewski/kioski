@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widok jak smartfon</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #111;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    .phone-frame {
+      /* proporcje ekranu smartfona: szerokość : wysokość = 9 : 16 */
+      aspect-ratio: 9 / 16;
+      width: min(100vw, 56.25vh); /* 16/9 ≈ 1.777 -> dopasowanie do okna */
+      max-height: 100vh;
+
+      border-radius: 26px;
+      padding: 10px;
+      background: linear-gradient(135deg, #444, #222);
+      box-shadow:
+        0 0 0 1px #000,
+        0 18px 40px rgba(0, 0, 0, 0.7);
+
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-inner {
+      flex: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-status-bar {
+      height: 28px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      background: linear-gradient(to bottom, #ffffffdd, #e7e7e7dd);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #ddd;
+    }
+
+    .phone-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-height: 95vh; /* maks. 70% wysokości okna */
+    }
+
+    .phone-top {
+      /* góra dopasowuje się do reszty wysokości */
+      flex: 1 1 auto;
+      padding: 16px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      background: #000;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lang-switcher {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 2;
+    }
+
+    .lang-option {
+      display: block;
+      width: 80px;
+      height: 80px;
+      padding: 0;
+      border: 3px solid transparent;
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .lang-option.selected {
+      border-color: yellow;
+    }
+
+    .lang-option img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .lang-switcher-dymek {
+      width: 80px;
+      height: 80px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-switcher-dymek:hover {
+      transform: scale(1.05);
+    }
+
+    .lang-switcher-dymek:focus {
+      outline: 2px solid rgba(255, 255, 255, 0.6);
+      outline-offset: 2px;
+    }
+
+    .lang-switcher-dymek img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Lista pytań z dymka – na górnym panelu, może przykrywać film */
+    .dymek-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 10px;
+      min-width: 220px;
+      max-width: min(280px, calc(100vw - 32px));
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.15);
+      padding: 6px 0;
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    .dymek-menu.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dymek-menu-item {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      text-align: left;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .dymek-menu-item:hover,
+    .dymek-menu-item:focus {
+      background: #f0f0f0;
+    }
+
+    .dymek-menu-item:active {
+      background: #e5e5e5;
+    }
+
+    .dymek-menu-item:focus {
+      outline: none;
+    }
+
+    .dymek-trigger-wrap {
+      position: relative;
+    }
+
+    .lang-switcher-stop {
+      width: 80px;
+      height: 80px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: #c62828;
+      color: #fff;
+      font-size: 2.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .lang-switcher-stop:hover {
+      background: #b71c1c;
+      transform: scale(1.05);
+    }
+
+    .lang-switcher-stop:active {
+      transform: scale(0.98);
+    }
+
+    .lang-switcher-stop:focus {
+      outline: 2px solid rgba(255, 255, 255, 0.8);
+      outline-offset: 2px;
+    }
+
+    .phone-top video {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .phone-divider {
+      height: 1px;
+      background: #ddd;
+      flex: 0 0 auto;
+    }
+
+    .phone-bottom {
+      /* stała wysokość dla 4 zdjęć */
+      flex: 0 0 140px;
+      background: #fafafa;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 3%;
+      padding: 8px 5% 12px;
+      align-items: stretch;
+    }
+
+    .phone-bottom-item {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+        background 0.12s ease-out;
+    }
+
+    .phone-bottom-item img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .phone-bottom-item:active {
+      transform: scale(0.97);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      background: #f0f0f0;
+    }
+
+    .phone-home-bar {
+      height: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5f5f5;
+      border-top: 1px solid #ddd;
+    }
+
+    .home-indicator {
+      width: 34%;
+      max-width: 140px;
+      height: 4px;
+      border-radius: 999px;
+      background: #bbb;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="phone-inner">
+     
+      <div class="phone-content">
+        <div class="phone-top">
+          <video
+            id="characterVideo"
+            src="videos/gorale_female_idle.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+          ></video>
+          <div class="lang-switcher">
+            <button type="button" class="lang-option selected" data-lang="pl" aria-label="Polski">
+              <img src="assets/flaga polski.png" alt="Polski" />
+            </button>
+            <button type="button" class="lang-option" data-lang="en" aria-label="English">
+              <img src="assets/flaga uk.png" alt="English" />
+            </button>
+            <div class="dymek-trigger-wrap">
+              <button type="button" class="lang-switcher-dymek" id="dymekTrigger" aria-label="Wybierz pytanie" aria-expanded="false" aria-haspopup="true">
+                <img src="assets/dymek.png" alt="" />
+              </button>
+              <div class="dymek-menu" id="dymekMenu" role="menu" aria-label="Pytania">
+                <button type="button" class="dymek-menu-item" id="outfit" role="menuitem">Opowiedz o swoim stroju</button>
+                <button type="button" class="dymek-menu-item" id="region" role="menuitem">Opowiedz o swoim regionie</button>
+                <button type="button" class="dymek-menu-item" id="product" role="menuitem">Opowiedz o produkcie</button>
+              </div>
+            </div>
+            <button type="button" class="lang-switcher-stop" id="stopVideoBtn" aria-label="Zatrzymaj i wróć do widoku postaci">×</button>
+          </div>
+        </div>
+        <div class="phone-divider"></div>
+        <div class="phone-bottom">
+          <button
+            id="gorale_female"
+            class="phone-bottom-item"
+          >
+            <img src="assets/gorale_female.png" alt="gorale_female" />
+          </button>
+          <button
+            id="gorale_male"
+            class="phone-bottom-item"
+          >
+            <img src="assets/gorale_male.png" alt="gorale_male" />
+          </button>
+          <button
+            id="lowicz_male"
+            class="phone-bottom-item"
+          >
+            <img src="assets/lowicz_male.png" alt="lowicz_male" />
+          </button>
+          <button
+            id="lowicz_female"
+            class="phone-bottom-item"
+          >
+            <img src="assets/lowicz_female.png" alt="lowicz_female" />
+          </button>
+        </div>
+      </div>
+      <div class="phone-home-bar">
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+</body>
+<script>
+  (function () {
+    const video = document.getElementById("characterVideo");
+    const buttons = document.querySelectorAll(".phone-bottom-item");
+    const langOptions = document.querySelectorAll(".lang-option");
+    const dymekTrigger = document.getElementById("dymekTrigger");
+    const dymekMenu = document.getElementById("dymekMenu");
+
+    if (!video) return;
+
+    // Stan aktualnego awatara i języka
+    const state = {
+      currentCharacter: "gorale_female",
+      currentLang: "pl",
+    };
+
+    const initiallySelectedLang = document.querySelector(
+      ".lang-option.selected"
+    );
+    if (initiallySelectedLang) {
+      const initialLang = initiallySelectedLang.getAttribute("data-lang");
+      if (initialLang) {
+        state.currentLang = initialLang;
+        document.documentElement.lang = initialLang;
+      }
+    }
+
+    // Pomocnicza funkcja odtwarzania wideo (włączamy dźwięk przy odtwarzaniu)
+    function playVideo(newSrc) {
+      if (!newSrc) return;
+
+      // gorale_male_idle.mp4 – jedyny idle z dźwiękiem; zostawiamy wyciszenie
+      video.muted = newSrc.indexOf("gorale_male_idle") !== -1;
+
+      if (video.getAttribute("src") === newSrc) {
+        // jeśli już gra ten sam film, tylko odśwież odtwarzanie
+        video.currentTime = 0;
+        video.play();
+        return;
+      }
+
+      video.setAttribute("src", newSrc);
+      video.currentTime = 0;
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function () {
+          // ignorujemy błędy autoplay – użytkownik już kliknął
+        });
+      }
+    }
+
+    // Dolne przyciski – wybór postaci / awatara (idle)
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.id;
+        if (!id) return;
+
+        state.currentCharacter = id;
+        const newSrc = "videos/" + id + "_idle.mp4";
+        playVideo(newSrc);
+      });
+    });
+
+    // Wybór języka: obramowanie 3px dla wybranego, atrybut lang w dokumencie
+    langOptions.forEach(function (el) {
+      el.addEventListener("click", function () {
+        const lang = el.getAttribute("data-lang");
+        if (!lang) return;
+        langOptions.forEach(function (o) {
+          o.classList.remove("selected");
+        });
+        el.classList.add("selected");
+        state.currentLang = lang;
+        document.documentElement.lang = lang;
+      });
+    });
+
+    // Czerwony krzyżyk: zatrzymaj aktualny film i włącz idle aktualnej postaci
+    const stopVideoBtn = document.getElementById("stopVideoBtn");
+    if (stopVideoBtn && video) {
+      stopVideoBtn.addEventListener("click", function () {
+        video.pause();
+        playVideo("videos/" + state.currentCharacter + "_idle.mp4");
+      });
+    }
+
+    // Dymek: otwarcie listy pytań, zamknięcie przy kliknięciu poza listą
+    function closeDymekMenu() {
+      if (!dymekMenu || !dymekTrigger) return;
+      dymekMenu.classList.remove("is-open");
+      dymekTrigger.setAttribute("aria-expanded", "false");
+      document.removeEventListener("click", handleClickOutside);
+    }
+
+    function openDymekMenu() {
+      if (!dymekMenu || !dymekTrigger) return;
+      dymekMenu.classList.add("is-open");
+      dymekTrigger.setAttribute("aria-expanded", "true");
+      // opóźnienie, żeby nie złapać tego samego kliknięcia
+      setTimeout(function () {
+        document.addEventListener("click", handleClickOutside);
+      }, 0);
+    }
+
+    function handleClickOutside(e) {
+      if (
+        !dymekMenu ||
+        !dymekTrigger ||
+        dymekMenu.contains(e.target) ||
+        dymekTrigger.contains(e.target)
+      ) {
+        return;
+      }
+      closeDymekMenu();
+    }
+
+    if (dymekTrigger && dymekMenu) {
+      dymekTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (dymekMenu.classList.contains("is-open")) {
+          closeDymekMenu();
+        } else {
+          openDymekMenu();
+        }
+      });
+
+      // Kliknięcie w jedno z pytań: outfit / region / product
+      dymekMenu.querySelectorAll(".dymek-menu-item").forEach(function (item) {
+        item.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const questionId = item.id; // outfit / region / product
+          if (!questionId) {
+            closeDymekMenu();
+            return;
+          }
+
+          // Budowa nazwy pliku wg schematu:
+          // {postać}_{pytanie}_{język}.mp4
+          // np. gorale_male_outfit_pl.mp4
+          const src =
+            "videos/" +
+            state.currentCharacter +
+            "_" +
+            questionId +
+            "_" +
+            state.currentLang +
+            ".mp4";
+
+          playVideo(src);
+          closeDymekMenu();
+        });
+      });
+    }
+  })();
+</script>
+</html>
