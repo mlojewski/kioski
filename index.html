@@ -201,6 +201,112 @@
       position: relative;
     }
 
+    .mode-trigger-wrap {
+      position: relative;
+    }
+
+    .lang-switcher-mode {
+      width: 80px;
+      height: 80px;
+      padding: 0;
+      border: 3px solid transparent;
+      border-radius: 50%;
+      background: #1565c0;
+      color: #fff;
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .lang-switcher-mode:hover {
+      background: #0d47a1;
+      transform: scale(1.05);
+    }
+
+    .lang-switcher-mode:focus {
+      outline: 2px solid rgba(255, 255, 255, 0.8);
+      outline-offset: 2px;
+    }
+
+    .mode-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 10px;
+      min-width: 200px;
+      max-width: min(260px, calc(100vw - 32px));
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.15);
+      padding: 6px 0;
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    .mode-menu.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .mode-menu-item {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      text-align: left;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .mode-menu-item:hover,
+    .mode-menu-item:focus {
+      background: #f0f0f0;
+    }
+
+    .mode-menu-item.selected {
+      font-weight: 600;
+      background: #e8f0fe;
+    }
+
+    .mode-menu-item:focus {
+      outline: none;
+    }
+
+    .lang-switcher.is-zamek .lang-switcher-kiosk-only {
+      display: none;
+    }
+
+    .lang-switcher .lang-switcher-zamek-only {
+      display: none;
+    }
+
+    .lang-switcher.is-zamek .lang-switcher-zamek-only {
+      display: flex;
+    }
+
+    .phone-bottom.is-zamek {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .phone-bottom-item.is-hidden {
+      display: none;
+    }
+
     .lang-switcher-stop {
       width: 80px;
       height: 80px;
@@ -229,6 +335,37 @@
     }
 
     .lang-switcher-stop:focus {
+      outline: 2px solid rgba(255, 255, 255, 0.8);
+      outline-offset: 2px;
+    }
+
+    .lang-switcher-play {
+      width: 80px;
+      height: 80px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: #2e7d32;
+      color: #fff;
+      font-size: 2.1rem;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .lang-switcher-play:hover {
+      background: #1b5e20;
+      transform: scale(1.05);
+    }
+
+    .lang-switcher-play:active {
+      transform: scale(0.98);
+    }
+
+    .lang-switcher-play:focus {
       outline: 2px solid rgba(255, 255, 255, 0.8);
       outline-offset: 2px;
     }
@@ -330,14 +467,21 @@
             loop
             playsinline
           ></video>
-          <div class="lang-switcher">
-            <button type="button" class="lang-option selected" data-lang="pl" aria-label="Polski">
+          <div class="lang-switcher" id="langSwitcher">
+            <button type="button" class="lang-option selected lang-switcher-kiosk-only" data-lang="pl" aria-label="Polski">
               <img src="assets/flaga polski.png" alt="Polski" />
             </button>
-            <button type="button" class="lang-option" data-lang="en" aria-label="English">
+            <button type="button" class="lang-option lang-switcher-kiosk-only" data-lang="en" aria-label="English">
               <img src="assets/flaga uk.png" alt="English" />
             </button>
-            <div class="dymek-trigger-wrap">
+            <div class="mode-trigger-wrap">
+              <button type="button" class="lang-switcher-mode" id="modeTrigger" aria-label="Wybierz tryb" aria-expanded="false" aria-haspopup="true">?</button>
+              <div class="mode-menu" id="modeMenu" role="menu" aria-label="Tryb aplikacji">
+                <button type="button" class="mode-menu-item selected" data-mode="kiosk" role="menuitem">tryb kiosk</button>
+                <button type="button" class="mode-menu-item" data-mode="zamek" role="menuitem">tryb zamek</button>
+              </div>
+            </div>
+            <div class="dymek-trigger-wrap lang-switcher-kiosk-only">
               <button type="button" class="lang-switcher-dymek" id="dymekTrigger" aria-label="Wybierz pytanie" aria-expanded="false" aria-haspopup="true">
                 <img src="assets/dymek.png" alt="" />
               </button>
@@ -347,33 +491,22 @@
                 <button type="button" class="dymek-menu-item" id="product" role="menuitem">Opowiedz o produkcie</button>
               </div>
             </div>
-            <button type="button" class="lang-switcher-stop" id="stopVideoBtn" aria-label="Zatrzymaj i wróć do widoku postaci">×</button>
+            <button type="button" class="lang-switcher-play lang-switcher-zamek-only" id="playPauseBtn" aria-label="Odtwórz lub zatrzymaj film">▶</button>
+            <button type="button" class="lang-switcher-stop lang-switcher-kiosk-only" id="stopVideoBtn" aria-label="Zatrzymaj i wróć do widoku postaci">×</button>
           </div>
         </div>
         <div class="phone-divider"></div>
-        <div class="phone-bottom">
-          <button
-            id="gorale_female"
-            class="phone-bottom-item"
-          >
+        <div class="phone-bottom" id="phoneBottom">
+          <button id="gorale_female" class="phone-bottom-item" data-video="videos/gorale_female_idle.mp4">
             <img src="assets/gorale_female.png" alt="gorale_female" />
           </button>
-          <button
-            id="gorale_male"
-            class="phone-bottom-item"
-          >
+          <button id="gorale_male" class="phone-bottom-item" data-video="videos/gorale_male_idle.mp4">
             <img src="assets/gorale_male.png" alt="gorale_male" />
           </button>
-          <button
-            id="lowicz_male"
-            class="phone-bottom-item"
-          >
+          <button id="lowicz_male" class="phone-bottom-item" data-video="videos/lowicz_male_idle.mp4">
             <img src="assets/lowicz_male.png" alt="lowicz_male" />
           </button>
-          <button
-            id="lowicz_female"
-            class="phone-bottom-item"
-          >
+          <button id="lowicz_female" class="phone-bottom-item" data-video="videos/lowicz_female_idle.mp4">
             <img src="assets/lowicz_female.png" alt="lowicz_female" />
           </button>
         </div>
@@ -387,17 +520,69 @@
 <script>
   (function () {
     const video = document.getElementById("characterVideo");
-    const buttons = document.querySelectorAll(".phone-bottom-item");
+    const phoneBottom = document.getElementById("phoneBottom");
+    const langSwitcher = document.getElementById("langSwitcher");
     const langOptions = document.querySelectorAll(".lang-option");
     const dymekTrigger = document.getElementById("dymekTrigger");
     const dymekMenu = document.getElementById("dymekMenu");
+    const modeTrigger = document.getElementById("modeTrigger");
+    const modeMenu = document.getElementById("modeMenu");
+    const stopVideoBtn = document.getElementById("stopVideoBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
 
-    if (!video) return;
+    if (!video || !phoneBottom) return;
 
-    // Stan aktualnego awatara i języka
+    const MODE_CONFIG = {
+      kiosk: {
+        characters: [
+          {
+            id: "gorale_female",
+            img: "assets/gorale_female.png",
+            video: "videos/gorale_female_idle.mp4",
+          },
+          {
+            id: "gorale_male",
+            img: "assets/gorale_male.png",
+            video: "videos/gorale_male_idle.mp4",
+          },
+          {
+            id: "lowicz_male",
+            img: "assets/lowicz_male.png",
+            video: "videos/lowicz_male_idle.mp4",
+          },
+          {
+            id: "lowicz_female",
+            img: "assets/lowicz_female.png",
+            video: "videos/lowicz_female_idle.mp4",
+          },
+        ],
+      },
+      zamek: {
+        characters: [
+          {
+            id: "blazen",
+            img: "assets/podglad_blazen.png",
+            video: "videos/test_blazen.mp4",
+          },
+          {
+            id: "krol",
+            img: "assets/podglad_krol.png",
+            video: "videos/test_krol_720p.mp4",
+          },
+          {
+            id: "dama",
+            img: "assets/podglad_dama.png",
+            video: "videos/test_dama_dworu_720p.mp4",
+          },
+        ],
+      },
+    };
+
     const state = {
+      appMode: "kiosk",
       currentCharacter: "gorale_female",
       currentLang: "pl",
+      zamekPaused: true,
     };
 
     const initiallySelectedLang = document.querySelector(
@@ -411,15 +596,13 @@
       }
     }
 
-    // Pomocnicza funkcja odtwarzania wideo (włączamy dźwięk przy odtwarzaniu)
     function playVideo(newSrc) {
       if (!newSrc) return;
 
-      // gorale_male_idle.mp4 – jedyny idle z dźwiękiem; zostawiamy wyciszenie
+      video.autoplay = true;
       video.muted = newSrc.indexOf("gorale_male_idle") !== -1;
 
       if (video.getAttribute("src") === newSrc) {
-        // jeśli już gra ten sam film, tylko odśwież odtwarzanie
         video.currentTime = 0;
         video.play();
         return;
@@ -430,25 +613,109 @@
 
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(function () {
-          // ignorujemy błędy autoplay – użytkownik już kliknął
-        });
+        playPromise.catch(function () {});
       }
     }
 
-    // Dolne przyciski – wybór postaci / awatara (idle)
-    buttons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const id = btn.id;
-        if (!id) return;
+    function syncPlayPauseButton() {
+      if (!playPauseBtn) return;
+      playPauseBtn.textContent = state.zamekPaused ? "▶" : "❚❚";
+      playPauseBtn.setAttribute(
+        "aria-label",
+        state.zamekPaused ? "Odtwórz film" : "Wstrzymaj film"
+      );
+    }
 
-        state.currentCharacter = id;
-        const newSrc = "videos/" + id + "_idle.mp4";
-        playVideo(newSrc);
+    function loadZamekVideo(newSrc) {
+      if (!newSrc) return;
+
+      video.autoplay = false;
+      video.pause();
+      video.muted = false;
+      state.zamekPaused = true;
+      syncPlayPauseButton();
+
+      if (video.getAttribute("src") !== newSrc) {
+        video.setAttribute("src", newSrc);
+      }
+
+      video.currentTime = 0;
+      video.load();
+    }
+
+    function renderBottomButtons(mode) {
+      const config = MODE_CONFIG[mode];
+      const buttons = phoneBottom.querySelectorAll(".phone-bottom-item");
+
+      config.characters.forEach(function (character, index) {
+        const btn = buttons[index];
+        if (!btn) return;
+
+        btn.id = character.id;
+        btn.dataset.video = character.video;
+        btn.classList.remove("is-hidden");
+        btn.querySelector("img").src = character.img;
+        btn.querySelector("img").alt = character.id;
       });
+
+      for (let i = config.characters.length; i < buttons.length; i++) {
+        buttons[i].classList.add("is-hidden");
+      }
+
+      phoneBottom.classList.toggle("is-zamek", mode === "zamek");
+      langSwitcher.classList.toggle("is-zamek", mode === "zamek");
+    }
+
+    function applyMode(mode) {
+      const config = MODE_CONFIG[mode];
+      if (!config) return;
+
+      closeDymekMenu();
+      state.appMode = mode;
+      state.currentCharacter = config.characters[0].id;
+
+      renderBottomButtons(mode);
+
+      if (mode === "kiosk") {
+        video.autoplay = true;
+        state.zamekPaused = true;
+        syncPlayPauseButton();
+        playVideo(config.characters[0].video);
+      } else {
+        loadZamekVideo(config.characters[0].video);
+      }
+
+      modeMenu.querySelectorAll(".mode-menu-item").forEach(function (item) {
+        item.classList.toggle(
+          "selected",
+          item.getAttribute("data-mode") === mode
+        );
+      });
+    }
+
+    function handleBottomButtonClick(btn) {
+      const id = btn.id;
+      const directVideo = btn.dataset.video;
+      if (!id || !directVideo) return;
+
+      state.currentCharacter = id;
+
+      if (state.appMode === "kiosk") {
+        playVideo(directVideo);
+        return;
+      }
+
+      state.zamekPaused = true;
+      syncPlayPauseButton();
+      loadZamekVideo(directVideo);
+    }
+
+    phoneBottom.addEventListener("click", function (e) {
+      const btn = e.target.closest(".phone-bottom-item");
+      if (!btn || btn.classList.contains("is-hidden")) return;
+      handleBottomButtonClick(btn);
     });
 
-    // Wybór języka: obramowanie 3px dla wybranego, atrybut lang w dokumencie
     langOptions.forEach(function (el) {
       el.addEventListener("click", function () {
         const lang = el.getAttribute("data-lang");
@@ -462,34 +729,54 @@
       });
     });
 
-    // Czerwony krzyżyk: zatrzymaj aktualny film i włącz idle aktualnej postaci
-    const stopVideoBtn = document.getElementById("stopVideoBtn");
-    if (stopVideoBtn && video) {
+    if (stopVideoBtn) {
       stopVideoBtn.addEventListener("click", function () {
+        if (state.appMode !== "kiosk") return;
         video.pause();
         playVideo("videos/" + state.currentCharacter + "_idle.mp4");
       });
     }
 
-    // Dymek: otwarcie listy pytań, zamknięcie przy kliknięciu poza listą
+    if (playPauseBtn) {
+      playPauseBtn.addEventListener("click", function () {
+        if (state.appMode !== "zamek") return;
+
+        if (video.paused || state.zamekPaused) {
+          state.zamekPaused = false;
+          syncPlayPauseButton();
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {
+              state.zamekPaused = true;
+              syncPlayPauseButton();
+            });
+          }
+          return;
+        }
+
+        video.pause();
+        state.zamekPaused = true;
+        syncPlayPauseButton();
+      });
+    }
+
     function closeDymekMenu() {
       if (!dymekMenu || !dymekTrigger) return;
       dymekMenu.classList.remove("is-open");
       dymekTrigger.setAttribute("aria-expanded", "false");
-      document.removeEventListener("click", handleClickOutside);
+      document.removeEventListener("click", handleDymekClickOutside);
     }
 
     function openDymekMenu() {
       if (!dymekMenu || !dymekTrigger) return;
       dymekMenu.classList.add("is-open");
       dymekTrigger.setAttribute("aria-expanded", "true");
-      // opóźnienie, żeby nie złapać tego samego kliknięcia
       setTimeout(function () {
-        document.addEventListener("click", handleClickOutside);
+        document.addEventListener("click", handleDymekClickOutside);
       }, 0);
     }
 
-    function handleClickOutside(e) {
+    function handleDymekClickOutside(e) {
       if (
         !dymekMenu ||
         !dymekTrigger ||
@@ -511,19 +798,15 @@
         }
       });
 
-      // Kliknięcie w jedno z pytań: outfit / region / product
       dymekMenu.querySelectorAll(".dymek-menu-item").forEach(function (item) {
         item.addEventListener("click", function (e) {
           e.stopPropagation();
-          const questionId = item.id; // outfit / region / product
+          const questionId = item.id;
           if (!questionId) {
             closeDymekMenu();
             return;
           }
 
-          // Budowa nazwy pliku wg schematu:
-          // {postać}_{pytanie}_{język}.mp4
-          // np. gorale_male_outfit_pl.mp4
           const src =
             "videos/" +
             state.currentCharacter +
@@ -538,6 +821,79 @@
         });
       });
     }
+
+    function closeModeMenu() {
+      if (!modeMenu || !modeTrigger) return;
+      modeMenu.classList.remove("is-open");
+      modeTrigger.setAttribute("aria-expanded", "false");
+      document.removeEventListener("click", handleModeClickOutside);
+    }
+
+    function openModeMenu() {
+      if (!modeMenu || !modeTrigger) return;
+      modeMenu.classList.add("is-open");
+      modeTrigger.setAttribute("aria-expanded", "true");
+      setTimeout(function () {
+        document.addEventListener("click", handleModeClickOutside);
+      }, 0);
+    }
+
+    function handleModeClickOutside(e) {
+      if (
+        !modeMenu ||
+        !modeTrigger ||
+        modeMenu.contains(e.target) ||
+        modeTrigger.contains(e.target)
+      ) {
+        return;
+      }
+      closeModeMenu();
+    }
+
+    if (modeTrigger && modeMenu) {
+      modeTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (modeMenu.classList.contains("is-open")) {
+          closeModeMenu();
+        } else {
+          openModeMenu();
+        }
+      });
+
+      modeMenu.querySelectorAll(".mode-menu-item").forEach(function (item) {
+        item.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const mode = item.getAttribute("data-mode");
+          if (!mode || mode === state.appMode) {
+            closeModeMenu();
+            return;
+          }
+
+          applyMode(mode);
+          closeModeMenu();
+        });
+      });
+    }
+
+    video.addEventListener("pause", function () {
+      if (state.appMode !== "zamek") return;
+      state.zamekPaused = true;
+      syncPlayPauseButton();
+    });
+
+    video.addEventListener("play", function () {
+      if (state.appMode !== "zamek") return;
+      state.zamekPaused = false;
+      syncPlayPauseButton();
+    });
+
+    video.addEventListener("ended", function () {
+      if (state.appMode !== "zamek") return;
+      state.zamekPaused = true;
+      syncPlayPauseButton();
+    });
+
+    syncPlayPauseButton();
   })();
 </script>
 </html>
